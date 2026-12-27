@@ -960,16 +960,19 @@ else{let done=false;$('play').disabled=true;$('play').textContent='Loading…';
 })();
 </script>
 <div class="modal" id="gate" style="display:flex;z-index:60;background:linear-gradient(#1d8cff,#0a2a55)"><div>
- <h2>📢 Kanalga obuna bo'ling</h2>
+ <h2>📢 Obuna bo'ling</h2>
  <p id="gtext">Tekshirilmoqda…</p>
- <button id="gjoin" hidden>Kanalga o'tish</button>
+ <div id="gjoin" style="display:flex;flex-direction:column" hidden></div>
  <button class="g" id="gcheck" hidden>✅ Tekshirish</button>
 </div></div>
 <script>
 (()=>{
-const CHECK='https://startup-check.oqtepasoy8545.workers.dev/', LINK='https://t.me/startup_game_uz';
+const CHECK='https://startup-check.oqtepasoy8545.workers.dev/';
 const $=id=>document.getElementById(id), TG=window.Telegram&&window.Telegram.WebApp;
-const show=(text,buttons,retry=buttons)=>{$('gtext').textContent=text;$('gjoin').hidden=!buttons;$('gcheck').hidden=!retry;};
+const open=name=>{const url='https://t.me/'+name.slice(1);try{TG.openTelegramLink(url)}catch(e){location.href=url}};
+const list=names=>{const box=$('gjoin');box.textContent='';names.forEach(n=>{const b=document.createElement('button');b.textContent='📢 '+n;b.onclick=()=>open(n);box.appendChild(b)});};
+list(['@startup_game_uz']);
+const show=(text,buttons,retry=buttons)=>{$('gtext').textContent=text;$('gjoin').hidden=!buttons;$('gjoin').style.display=buttons?'flex':'none';$('gcheck').hidden=!retry;};
 if(!TG||!TG.initData){show("O'yin faqat Telegram bot orqali ochiladi.",false);return;}
 let busy=false;
 async function check(clicked){
@@ -978,14 +981,13 @@ async function check(clicked){
   try{
     const r=await fetch(CHECK,{method:'POST',body:TG.initData,signal:ctl.signal}),d=await r.json();
     if(d.member===true)$('gate').style.display='none';
-    else if(d.member===false)show(clicked?"Siz hali obuna bo'lmagansiz. Obuna bo'lib, qayta tekshiring.":"O'ynash uchun @startup_game_uz kanaliga obuna bo'ling.",true);
+    else if(d.member===false){if(d.missing)list(d.missing);show(clicked?"Hali hammasiga obuna bo'lmadingiz. Obuna bo'lib, qayta tekshiring.":"O'ynash uchun quyidagi kanallarga obuna bo'ling.",true);}
     else if((await (await fetch(CHECK,{signal:ctl.signal})).json()).token===false)$('gate').style.display='none'; // server hali sozlanmagan
     else if(r.status===401)show("Sessiya eskirgan. Ilovani yopib, qayta oching.",false);
     else show("Tekshirib bo'lmadi. Birozdan keyin qayta urining.",true);
   }catch(e){show("Internet bilan bog'lanib bo'lmadi. Qayta urining.",false,true);}
   clearTimeout(timer);busy=false;$('gcheck').disabled=false;
 }
-$('gjoin').onclick=()=>{try{TG.openTelegramLink(LINK)}catch(e){location.href=LINK}};
 $('gcheck').onclick=()=>check(true);
 check(false);
 })();
